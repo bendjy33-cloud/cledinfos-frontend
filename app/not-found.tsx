@@ -1,4 +1,4 @@
-import {Link} from "@/i18n/navigation";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 export default async function NotFound() {
@@ -6,7 +6,6 @@ export default async function NotFound() {
 
   return (
     <main className="max-w-4xl mx-auto px-6 py-24 text-center">
-
       <h1 className="text-8xl font-extrabold text-red-600">
         404
       </h1>
@@ -25,7 +24,6 @@ export default async function NotFound() {
       >
         {t("button")}
       </Link>
-
     </main>
   );
 }

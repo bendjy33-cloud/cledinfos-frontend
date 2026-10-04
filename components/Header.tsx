@@ -102,9 +102,7 @@ export default async function Header() {
           2xl:gap-5
         "
       >
-        {/* =====================================================
-            LOGO
-        ====================================================== */}
+        {/* LOGO */}
         <Link
           href="/"
           className="
@@ -152,9 +150,7 @@ export default async function Header() {
           )}
         </Link>
 
-        {/* =====================================================
-            DESKTOP NAVIGATION
-        ====================================================== */}
+        {/* DESKTOP NAVIGATION */}
         <nav
           className="
             hidden
@@ -187,6 +183,7 @@ export default async function Header() {
               <Link
                 key={category.id}
                 href={`/categories/${category.slug}`}
+                prefetch={false}
                 className="
                   shrink-0
                   whitespace-nowrap
@@ -202,6 +199,7 @@ export default async function Header() {
           {/* ABOUT */}
           <Link
             href="/about"
+            prefetch={false}
             className="
               shrink-0
               whitespace-nowrap
@@ -216,6 +214,7 @@ export default async function Header() {
           {/* CONTACT */}
           <Link
             href="/contact"
+            prefetch={false}
             className="
               shrink-0
               whitespace-nowrap
@@ -228,10 +227,7 @@ export default async function Header() {
           </Link>
         </nav>
 
-        {/* =====================================================
-            RIGHT SIDE
-            SEARCH + LANGUAGE + MOBILE MENU
-        ====================================================== */}
+        {/* RIGHT SIDE */}
         <div
           className="
             flex
@@ -242,11 +238,7 @@ export default async function Header() {
             2xl:gap-4
           "
         >
-          {/* =================================================
-              SEARCH
-              Mobile / Tablet: full searchbox
-              Desktop: full searchbox
-          ================================================= */}
+          {/* SEARCH */}
           <form
             action="/search"
             method="GET"
@@ -306,9 +298,7 @@ export default async function Header() {
             </button>
           </form>
 
-          {/* =================================================
-              LANGUAGE SWITCHER
-          ================================================= */}
+          {/* LANGUAGE SWITCHER */}
           <div
             className="
               relative
@@ -321,9 +311,7 @@ export default async function Header() {
             <LanguageSwitcher />
           </div>
 
-          {/* =================================================
-              MOBILE MENU
-          ================================================= */}
+          {/* MOBILE MENU */}
           <div
             className="
               flex
