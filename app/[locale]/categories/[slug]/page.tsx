@@ -121,13 +121,11 @@ export default async function CategoryPage({
   const decodedSlug =
     decodeURIComponent(slug);
 
-  const posts =
-    await getPostsByCategory(
-      decodedSlug
-    );
-
-  const categories =
-    await getCategories();
+  const [posts, categories] =
+    await Promise.all([
+      getPostsByCategory(decodedSlug),
+      getCategories(),
+  ]);
 
   const category =
     categories.find(
