@@ -1,5 +1,11 @@
 import { cache } from "react";
 
+/*
+|--------------------------------------------------------------------------
+| TYPES
+|--------------------------------------------------------------------------
+*/
+
 type PostsResponse = {
   data: any[];
   meta?: any;
@@ -23,11 +29,80 @@ type BreakingNewsItem = {
   ends_at?: string | null;
 };
 
+/*
+|--------------------------------------------------------------------------
+| ADS
+|--------------------------------------------------------------------------
+*/
+
+export type Ad = {
+  id: number;
+
+  /**
+   * Ancien titre
+   * Conservé pour compatibilité avec les anciennes publicités.
+   */
+  title?: string | null;
+
+  /**
+   * Titres multilingues
+   */
+  title_fr?: string | null;
+  title_ht?: string | null;
+  title_en?: string | null;
+  title_es?: string | null;
+
+  /**
+   * Position choisie depuis Filament:
+   * header | sidebar | article | footer
+   */
+  position:
+    | "header"
+    | "sidebar"
+    | "article"
+    | "footer";
+
+  /**
+   * Article associé à cette publicité.
+   */
+  post_id?: number | null;
+
+  /**
+   * Media
+   */
+  image?: string | null;
+  video?: string | null;
+
+  /**
+   * URL optionnelle de clic
+   */
+  url?: string | null;
+
+  /**
+   * Statut
+   */
+  active?: boolean;
+
+  /**
+   * Programmation
+   */
+  starts_at?: string | null;
+  ends_at?: string | null;
+};
+
+/*
+|--------------------------------------------------------------------------
+| API
+|--------------------------------------------------------------------------
+*/
+
 const API = process.env.NEXT_PUBLIC_API_URL;
 
 if (!API) {
-  throw new Error("NEXT_PUBLIC_API_URL is not defined");
-};
+  throw new Error(
+    "NEXT_PUBLIC_API_URL is not defined"
+  );
+}
 
 /*
 |--------------------------------------------------------------------------
@@ -439,11 +514,31 @@ export async function getTrendingPosts() {
 |--------------------------------------------------------------------------
 | ADS
 |--------------------------------------------------------------------------
+|
+| This function remains available for global ads.
+|
+| For article-specific ads, the article should receive:
+|
+| post.ads
+|
+| where each ad contains:
+|
+| - post_id
+| - position
+| - image
+| - video
+| - url
+|
+| The Filament position determines where the ad appears:
+|
+| header | sidebar | article | footer
+|
+|--------------------------------------------------------------------------
 */
 
 export async function getAds(
   position?: string
-) {
+): Promise<Ad[]> {
   const url = position
     ? `/ads?position=${encodeURIComponent(position)}`
     : "/ads";

@@ -8,6 +8,7 @@ import PostCard from "@/components/PostCard";
 import AuthorBox from "@/components/AuthorBox";
 import Comments from "@/components/Comments";
 import PostImageGallery from "@/components/PostImageGallery";
+import PostAd from "@/components/PostAd";
 
 import {
   getPost,
@@ -202,6 +203,105 @@ function localizePost(
 
 /*
 |--------------------------------------------------------------------------
+| SPLIT ARTICLE CONTENT FOR ARTICLE AD
+|--------------------------------------------------------------------------
+| The article advertisement is inserted after the 4th paragraph.
+|
+| Example:
+|
+| Paragraph 1
+| Paragraph 2
+| Paragraph 3
+| Paragraph 4
+|       ↓
+|     AD
+|       ↓
+| Paragraph 5
+| Paragraph 6
+|
+| If the article has fewer than 4 paragraphs, the ad is displayed
+| after the complete article content.
+|--------------------------------------------------------------------------
+*/
+
+function splitContentForAd(
+  content: string,
+  afterParagraph: number
+): {
+  before: string;
+  after: string;
+  inserted: boolean;
+} {
+  if (
+    !content ||
+    afterParagraph <= 0
+  ) {
+    return {
+      before: content || "",
+      after: "",
+      inserted: false,
+    };
+  }
+
+  const paragraphEndRegex =
+    /<\/p>/gi;
+
+  let match: RegExpExecArray | null =
+    null;
+
+  let paragraphCount = 0;
+
+  while (
+    (match =
+      paragraphEndRegex.exec(
+        content
+      )) !== null
+  ) {
+    paragraphCount++;
+
+    if (
+      paragraphCount ===
+      afterParagraph
+    ) {
+      const splitIndex =
+        match.index +
+        match[0].length;
+
+      return {
+        before:
+          content.slice(
+            0,
+            splitIndex
+          ),
+
+        after:
+          content.slice(
+            splitIndex
+          ),
+
+        inserted: true,
+      };
+    }
+  }
+
+  /*
+  |--------------------------------------------------------------------------
+  | Fallback
+  |--------------------------------------------------------------------------
+  | If there are fewer than 4 paragraphs, keep the entire article in
+  | "before". The advertisement will therefore appear at the end.
+  |--------------------------------------------------------------------------
+  */
+
+  return {
+    before: content,
+    after: "",
+    inserted: false,
+  };
+}
+
+/*
+|--------------------------------------------------------------------------
 | METADATA
 |--------------------------------------------------------------------------
 */
@@ -373,6 +473,55 @@ export default async function PostPage({
             )
         )
       : [];
+
+  /*
+  |--------------------------------------------------------------------------
+  | ADS
+  |--------------------------------------------------------------------------
+  | Ads come directly from the post API.
+  | No additional API request is made.
+  |--------------------------------------------------------------------------
+  */
+
+  const ads = Array.isArray(post.ads)
+    ? post.ads
+    : [];
+
+  const headerAds = ads.filter(
+    (ad: any) =>
+      ad.position === "header"
+  );
+
+  const sidebarAds = ads.filter(
+    (ad: any) =>
+      ad.position === "sidebar"
+  );
+
+  const articleAds = ads.filter(
+    (ad: any) =>
+      ad.position === "article"
+  );
+
+  const footerAds = ads.filter(
+    (ad: any) =>
+      ad.position === "footer"
+  );
+
+  /*
+  |--------------------------------------------------------------------------
+  | ARTICLE AD POSITION
+  |--------------------------------------------------------------------------
+  | The article ad will be displayed after the 4th paragraph.
+  |--------------------------------------------------------------------------
+  */
+
+  const ARTICLE_AD_AFTER_PARAGRAPH = 4;
+
+  const articleContentParts =
+    splitContentForAd(
+      post.content || "",
+      ARTICLE_AD_AFTER_PARAGRAPH
+    );
 
   /*
   |--------------------------------------------------------------------------
@@ -636,6 +785,33 @@ export default async function PostPage({
 
 
         {/* =====================================================
+            HEADER ADS
+            The header ad is part of the article header.
+        ===================================================== */}
+
+        {headerAds.length > 0 && (
+          <div
+            className="
+              mt-6
+              mb-8
+
+              space-y-6
+            "
+          >
+            {headerAds.map(
+              (ad: any) => (
+                <PostAd
+                  key={ad.id}
+                  ad={ad}
+                  locale={locale}
+                />
+              )
+            )}
+          </div>
+        )}
+
+
+        {/* =====================================================
             ARTICLE IMAGE / GALLERY
         ===================================================== */}
 
@@ -699,161 +875,311 @@ export default async function PostPage({
 
 
       {/* =====================================================
-          ARTICLE CONTENT
+          ARTICLE + SIDEBAR
       ===================================================== */}
 
-      <article
+      <div
         className="
-          max-w-none
-          text-lg
-          leading-8
-          text-gray-800
-          dark:text-gray-200
+          grid
 
-          [&_p]:mb-6
-          [&_p]:leading-8
+          grid-cols-1
+          lg:grid-cols-[minmax(0,1fr)_300px]
 
-          [&_h1]:mt-8
-          [&_h1]:mb-6
-          [&_h1]:text-3xl
-          [&_h1]:font-bold
+          gap-10
+          lg:gap-12
 
-          [&_h2]:mt-10
-          [&_h2]:mb-5
-          [&_h2]:text-2xl
-          [&_h2]:font-bold
-
-          [&_h3]:mt-8
-          [&_h3]:mb-4
-          [&_h3]:text-xl
-          [&_h3]:font-bold
-
-          [&_h4]:mt-6
-          [&_h4]:mb-3
-          [&_h4]:font-bold
-
-          [&_strong]:font-bold
-
-          [&_ul]:mb-6
-          [&_ul]:list-disc
-          [&_ul]:pl-6
-
-          [&_ol]:mb-6
-          [&_ol]:list-decimal
-          [&_ol]:pl-6
-
-          [&_li]:mb-2
-
-          [&_blockquote]:my-6
-          [&_blockquote]:border-l-4
-          [&_blockquote]:border-red-600
-          [&_blockquote]:pl-5
-          [&_blockquote]:italic
-
-          [&_a]:text-red-600
-          [&_a]:underline
-
-          [&_img]:my-8
-          [&_img]:rounded-xl
-
-          dark:[&_p]:text-gray-200
-          dark:[&_li]:text-gray-200
-          dark:[&_strong]:text-white
-          dark:[&_a]:text-red-400
-
-          max-sm:!text-black
-
-          max-sm:[&_h1]:!text-black
-          max-sm:[&_h2]:!text-black
-          max-sm:[&_h3]:!text-black
-          max-sm:[&_h4]:!text-black
-          max-sm:[&_h5]:!text-black
-          max-sm:[&_h6]:!text-black
-
-          max-sm:[&_p]:!text-black
-
-          max-sm:[&_li]:!text-black
-
-          max-sm:[&_strong]:!text-black
-
-          max-sm:[&_b]:!text-black
-
-          max-sm:[&_em]:!text-black
-
-          max-sm:[&_blockquote]:!text-black
-
-          max-sm:[&_span]:!text-black
-
-          max-sm:[&_td]:!text-black
-          max-sm:[&_th]:!text-black
-
-          max-sm:[&_figcaption]:!text-black
-        "
-        dangerouslySetInnerHTML={{
-          __html:
-            post.content ||
-            "",
-        }}
-      />
-
-
-      {/* =====================================================
-          COMMENTS
-      ===================================================== */}
-
-      <section
-        className="
-          mt-12
-
-          text-gray-900
-          dark:text-white
-
-          max-sm:!text-black
-          max-sm:[&_*]:!text-black
-
-          max-sm:[&_h1]:!text-black
-          max-sm:[&_h2]:!text-black
-          max-sm:[&_h3]:!text-black
-          max-sm:[&_h4]:!text-black
-          max-sm:[&_h5]:!text-black
-          max-sm:[&_h6]:!text-black
-
-          max-sm:[&_p]:!text-black
-
-          max-sm:[&_small]:!text-black
-          max-sm:[&_span]:!text-black
-          max-sm:[&_label]:!text-black
-
-          max-sm:[&_input]:!text-black
-          max-sm:[&_textarea]:!text-black
-
-          max-sm:[&_input::placeholder]:!text-gray-600
-          max-sm:[&_textarea::placeholder]:!text-gray-600
-
-          max-sm:[&_a]:!text-black
+          items-start
         "
       >
 
-        <Comments
-          slug={post.slug}
-          initialComments={rawComments}
-        />
+        {/* ===================================================
+            MAIN ARTICLE COLUMN
+        =================================================== */}
 
-      </section>
+        <div
+          className="
+            min-w-0
+          "
+        >
+
+          {/* =================================================
+              ARTICLE CONTENT
+          ================================================= */}
+
+          <article
+            className="
+              max-w-none
+              text-lg
+              leading-8
+              text-gray-800
+              dark:text-gray-200
+
+              [&_p]:mb-6
+              [&_p]:leading-8
+
+              [&_h1]:mt-8
+              [&_h1]:mb-6
+              [&_h1]:text-3xl
+              [&_h1]:font-bold
+
+              [&_h2]:mt-10
+              [&_h2]:mb-5
+              [&_h2]:text-2xl
+              [&_h2]:font-bold
+
+              [&_h3]:mt-8
+              [&_h3]:mb-4
+              [&_h3]:text-xl
+              [&_h3]:font-bold
+
+              [&_h4]:mt-6
+              [&_h4]:mb-3
+              [&_h4]:font-bold
+
+              [&_strong]:font-bold
+
+              [&_ul]:mb-6
+              [&_ul]:list-disc
+              [&_ul]:pl-6
+
+              [&_ol]:mb-6
+              [&_ol]:list-decimal
+              [&_ol]:pl-6
+
+              [&_li]:mb-2
+
+              [&_blockquote]:my-6
+              [&_blockquote]:border-l-4
+              [&_blockquote]:border-red-600
+              [&_blockquote]:pl-5
+              [&_blockquote]:italic
+
+              [&_a]:text-red-600
+              [&_a]:underline
+
+              [&_img]:my-8
+              [&_img]:rounded-xl
+
+              dark:[&_p]:text-gray-200
+              dark:[&_li]:text-gray-200
+              dark:[&_strong]:text-white
+              dark:[&_a]:text-red-400
+
+              max-sm:!text-black
+
+              max-sm:[&_h1]:!text-black
+              max-sm:[&_h2]:!text-black
+              max-sm:[&_h3]:!text-black
+              max-sm:[&_h4]:!text-black
+              max-sm:[&_h5]:!text-black
+              max-sm:[&_h6]:!text-black
+
+              max-sm:[&_p]:!text-black
+
+              max-sm:[&_li]:!text-black
+
+              max-sm:[&_strong]:!text-black
+
+              max-sm:[&_b]:!text-black
+
+              max-sm:[&_em]:!text-black
+
+              max-sm:[&_blockquote]:!text-black
+
+              max-sm:[&_span]:!text-black
+
+              max-sm:[&_td]:!text-black
+              max-sm:[&_th]:!text-black
+
+              max-sm:[&_figcaption]:!text-black
+            "
+          >
+
+            {/* =================================================
+                CONTENT BEFORE ARTICLE AD
+            ================================================= */}
+
+            <div
+              dangerouslySetInnerHTML={{
+                __html:
+                  articleContentParts.before,
+              }}
+            />
 
 
-      {/* =====================================================
-          TAGS
-      ===================================================== */}
+            {/* =================================================
+                ARTICLE ADS
+                Appears after the 4th paragraph.
+            ================================================= */}
 
-      {post.tags &&
-        post.tags.length > 0 && (
+            {articleAds.length > 0 && (
+              <div
+                className="
+                  my-10
+                  space-y-8
+                "
+              >
+                {articleAds.map(
+                  (ad: any) => (
+                    <PostAd
+                      key={ad.id}
+                      ad={ad}
+                      locale={locale}
+                    />
+                  )
+                )}
+              </div>
+            )}
+
+
+            {/* =================================================
+                CONTENT AFTER ARTICLE AD
+            ================================================= */}
+
+            {articleContentParts.inserted && (
+              <div
+                dangerouslySetInnerHTML={{
+                  __html:
+                    articleContentParts.after,
+                }}
+              />
+            )}
+
+          </article>
+
+
+          {/* =================================================
+              COMMENTS
+          ================================================= */}
+
           <section
             className="
-              mt-10
+              mt-12
 
               text-gray-900
               dark:text-white
+
+              max-sm:!text-black
+              max-sm:[&_*]:!text-black
+
+              max-sm:[&_h1]:!text-black
+              max-sm:[&_h2]:!text-black
+              max-sm:[&_h3]:!text-black
+              max-sm:[&_h4]:!text-black
+              max-sm:[&_h5]:!text-black
+              max-sm:[&_h6]:!text-black
+
+              max-sm:[&_p]:!text-black
+
+              max-sm:[&_small]:!text-black
+              max-sm:[&_span]:!text-black
+              max-sm:[&_label]:!text-black
+
+              max-sm:[&_input]:!text-black
+              max-sm:[&_textarea]:!text-black
+
+              max-sm:[&_input::placeholder]:!text-gray-600
+              max-sm:[&_textarea::placeholder]:!text-gray-600
+
+              max-sm:[&_a]:!text-black
+            "
+          >
+
+            <Comments
+              slug={post.slug}
+              initialComments={rawComments}
+            />
+
+          </section>
+
+
+          {/* =================================================
+              TAGS
+          ================================================= */}
+
+          {post.tags &&
+            post.tags.length > 0 && (
+              <section
+                className="
+                  mt-10
+
+                  text-gray-900
+                  dark:text-white
+                "
+              >
+
+                <h3
+                  className="
+                    text-2xl
+                    font-bold
+
+                    mb-4
+
+                    text-gray-900
+                    dark:text-white
+                  "
+                >
+                  {t("tags")}
+                </h3>
+
+
+                <div
+                  className="
+                    flex
+                    flex-wrap
+
+                    gap-3
+                  "
+                >
+
+                  {post.tags.map(
+                    (tag: any) => (
+                      <Link
+                        key={tag.id}
+                        href={`/tags/${tag.slug}`}
+                        className="
+                          px-4
+                          py-2
+
+                          rounded-full
+
+                          bg-gray-100
+                          dark:bg-gray-800
+
+                          text-gray-700
+                          dark:text-gray-200
+
+                          hover:bg-red-600
+                          hover:text-white
+
+                          transition
+                        "
+                      >
+                        #{tag.name}
+                      </Link>
+                    )
+                  )}
+
+                </div>
+
+              </section>
+            )}
+
+
+          {/* =================================================
+              SHARE
+          ================================================= */}
+
+          <section
+            className="
+              mt-12
+
+              border-t
+
+              border-gray-200
+              dark:border-gray-700
+
+              pt-8
             "
           >
 
@@ -862,13 +1188,13 @@ export default async function PostPage({
                 text-2xl
                 font-bold
 
-                mb-4
+                mb-5
 
                 text-gray-900
                 dark:text-white
               "
             >
-              {t("tags")}
+              {t("share")}
             </h3>
 
 
@@ -877,228 +1203,218 @@ export default async function PostPage({
                 flex
                 flex-wrap
 
-                gap-3
+                gap-4
               "
             >
 
-              {post.tags.map(
-                (tag: any) => (
-                  <Link
-                    key={tag.id}
-                    href={`/tags/${tag.slug}`}
-                    className="
-                      px-4
-                      py-2
+              {/* FACEBOOK */}
 
-                      rounded-full
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
 
-                      bg-gray-100
-                      dark:bg-gray-800
+                href={
+                  `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+                    `${SITE_URL}/${locale}/posts/${post.slug}`
+                  )}`
+                }
 
-                      text-gray-700
-                      dark:text-gray-200
+                className="
+                  bg-blue-600
+                  hover:bg-blue-700
 
-                      hover:bg-red-600
-                      hover:text-white
+                  text-white
 
-                      transition
-                    "
-                  >
-                    #{tag.name}
-                  </Link>
-                )
-              )}
+                  px-5
+                  py-3
+
+                  rounded-lg
+
+                  font-semibold
+
+                  transition
+                "
+              >
+                Facebook
+              </a>
+
+
+              {/* WHATSAPP */}
+
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+
+                href={
+                  `https://wa.me/?text=${encodeURIComponent(
+                    `${SITE_URL}/${locale}/posts/${post.slug}`
+                  )}`
+                }
+
+                className="
+                  bg-green-600
+                  hover:bg-green-700
+
+                  text-white
+
+                  px-5
+                  py-3
+
+                  rounded-lg
+
+                  font-semibold
+
+                  transition
+                "
+              >
+                WhatsApp
+              </a>
+
+
+              {/* X */}
+
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+
+                href={
+                  `https://twitter.com/intent/tweet?url=${encodeURIComponent(
+                    `${SITE_URL}/${locale}/posts/${post.slug}`
+                  )}`
+                }
+
+                className="
+                  bg-black
+                  hover:bg-gray-800
+
+                  text-white
+
+                  px-5
+                  py-3
+
+                  rounded-lg
+
+                  font-semibold
+
+                  transition
+                "
+              >
+                X
+              </a>
 
             </div>
 
           </section>
-        )}
 
 
-      {/* =====================================================
-          SHARE
-      ===================================================== */}
+          {/* =================================================
+              AUTHOR
+          ================================================= */}
 
-      <section
-        className="
-          mt-12
-
-          border-t
-
-          border-gray-200
-          dark:border-gray-700
-
-          pt-8
-        "
-      >
-
-        <h3
-          className="
-            text-2xl
-            font-bold
-
-            mb-5
-
-            text-gray-900
-            dark:text-white
-          "
-        >
-          {t("share")}
-        </h3>
-
-
-        <div
-          className="
-            flex
-            flex-wrap
-
-            gap-4
-          "
-        >
-
-          {/* FACEBOOK */}
-
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-
-            href={
-              `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-                `${SITE_URL}/${locale}/posts/${post.slug}`
-              )}`
-            }
-
+          <section
             className="
-              bg-blue-600
-              hover:bg-blue-700
+              mt-10
 
-              text-white
+              text-gray-900
+              dark:text-white
 
-              px-5
-              py-3
+              max-sm:!text-black
+              max-sm:[&_*]:!text-black
 
-              rounded-lg
+              max-sm:[&_h1]:!text-black
+              max-sm:[&_h2]:!text-black
+              max-sm:[&_h3]:!text-black
+              max-sm:[&_h4]:!text-black
+              max-sm:[&_h5]:!text-black
+              max-sm:[&_h6]:!text-black
 
-              font-semibold
+              max-sm:[&_p]:!text-black
+              max-sm:[&_span]:!text-black
+              max-sm:[&_small]:!text-black
 
-              transition
+              max-sm:[&_a]:!text-black
+
+              max-sm:[&_strong]:!text-black
+              max-sm:[&_b]:!text-black
             "
           >
-            Facebook
-          </a>
 
+            <AuthorBox
+              author={
+                post.author
+              }
 
-          {/* WHATSAPP */}
+              published_at={
+                post.published_at
+              }
+            />
 
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-
-            href={
-              `https://wa.me/?text=${encodeURIComponent(
-                `${SITE_URL}/${locale}/posts/${post.slug}`
-              )}`
-            }
-
-            className="
-              bg-green-600
-              hover:bg-green-700
-
-              text-white
-
-              px-5
-              py-3
-
-              rounded-lg
-
-              font-semibold
-
-              transition
-            "
-          >
-            WhatsApp
-          </a>
-
-
-          {/* X */}
-
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-
-            href={
-              `https://twitter.com/intent/tweet?url=${encodeURIComponent(
-                `${SITE_URL}/${locale}/posts/${post.slug}`
-              )}`
-            }
-
-            className="
-              bg-black
-              hover:bg-gray-800
-
-              text-white
-
-              px-5
-              py-3
-
-              rounded-lg
-
-              font-semibold
-
-              transition
-            "
-          >
-            X
-          </a>
+          </section>
 
         </div>
 
-      </section>
+
+        {/* ===================================================
+            SIDEBAR ADS
+        =================================================== */}
+
+        {sidebarAds.length > 0 && (
+          <aside
+            className="
+              hidden
+              lg:block
+
+              w-full
+
+              lg:sticky
+              lg:top-28
+
+              space-y-8
+            "
+          >
+
+            {sidebarAds.map(
+              (ad: any) => (
+                <PostAd
+                  key={ad.id}
+                  ad={ad}
+                  locale={locale}
+                />
+              )
+            )}
+
+          </aside>
+        )}
+
+      </div>
 
 
       {/* =====================================================
-          AUTHOR
+          FOOTER ADS
       ===================================================== */}
 
-      <section
-        className="
-          mt-10
+      {footerAds.length > 0 && (
+        <section
+          className="
+            mt-12
+            mb-10
 
-          text-gray-900
-          dark:text-white
+            space-y-8
+          "
+        >
 
-          max-sm:!text-black
-          max-sm:[&_*]:!text-black
+          {footerAds.map(
+            (ad: any) => (
+              <PostAd
+                key={ad.id}
+                ad={ad}
+                locale={locale}
+              />
+            )
+          )}
 
-          max-sm:[&_h1]:!text-black
-          max-sm:[&_h2]:!text-black
-          max-sm:[&_h3]:!text-black
-          max-sm:[&_h4]:!text-black
-          max-sm:[&_h5]:!text-black
-          max-sm:[&_h6]:!text-black
-
-          max-sm:[&_p]:!text-black
-          max-sm:[&_span]:!text-black
-          max-sm:[&_small]:!text-black
-
-          max-sm:[&_a]:!text-black
-
-          max-sm:[&_strong]:!text-black
-          max-sm:[&_b]:!text-black
-        "
-      >
-
-        <AuthorBox
-          author={
-            post.author
-          }
-
-          published_at={
-            post.published_at
-          }
-        />
-
-      </section>
+        </section>
+      )}
 
 
       {/* =====================================================
