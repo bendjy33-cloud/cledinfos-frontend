@@ -84,41 +84,37 @@ body {
   }
 }
 
-/* CHRISTMAS FULL PAGE BACKGROUND */
+/* CHRISTMAS DECORATIONS */
 
 .christmas-home {
-  position: relative;
-  isolation: isolate;
-  background:
-    radial-gradient(
-      circle at 10% 15%,
-      rgba(220, 38, 38, 0.09),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 90% 30%,
-      rgba(212, 175, 55, 0.12),
-      transparent 30%
-    ),
-    linear-gradient(
-      135deg,
-      #fff8f5,
-      #f1f5f9,
-      #fffaf0
-    );
+  overflow: hidden;
 }
 
-/* Snowfall */
+/* Decorative Christmas corners */
+.christmas-home::after {
+  content: "🎄  ✨  🔴  ✨  🎄";
+  position: absolute;
+  top: 12px;
+  right: 20px;
+  font-size: 22px;
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Soft Christmas snowfall */
 .christmas-home::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+
   background-image:
     radial-gradient(3px 3px at 20px 30px, white 90%, transparent),
     radial-gradient(2px 2px at 80px 120px, white 90%, transparent),
     radial-gradient(3px 3px at 150px 80px, white 90%, transparent);
+
   background-size: 250px 220px;
   animation: christmas-snow 12s linear infinite;
 }
@@ -127,14 +123,4 @@ body {
   to {
     background-position: 0 220px;
   }
-}
-
-/* Dark mode */
-.dark .christmas-home {
-  background: linear-gradient(
-    135deg,
-    #172033,
-    #111827,
-    #1e293b
-  );
 }
