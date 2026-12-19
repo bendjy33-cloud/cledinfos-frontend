@@ -89,7 +89,31 @@ body {
 .christmas-home {
   position: relative;
   isolation: isolate;
+
   background:
+    /* Pine branches - top left */
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 12px,
+      rgba(22, 101, 52, 0.22) 13px 15px,
+      transparent 16px 24px
+    ) top left / 190px 145px no-repeat,
+
+    /* Pine branches - top right */
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 12px,
+      rgba(22, 101, 52, 0.20) 13px 15px,
+      transparent 16px 24px
+    ) top right / 190px 145px no-repeat,
+
+    /* Red and golden ornaments */
+    radial-gradient(circle at 45px 55px, #b91c1c 0 7px, transparent 8px),
+    radial-gradient(circle at 100px 90px, #d4af37 0 6px, transparent 7px),
+    radial-gradient(circle at calc(100% - 55px) 55px, #b91c1c 0 7px, transparent 8px),
+    radial-gradient(circle at calc(100% - 110px) 95px, #d4af37 0 6px, transparent 7px),
+
+    /* Original background colors */
     radial-gradient(
       circle at 10% 15%,
       rgba(220, 38, 38, 0.09),
@@ -108,17 +132,20 @@ body {
     );
 }
 
-/* Snowfall */
+/* SNOWFALL */
+
 .christmas-home::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+
   background-image:
     radial-gradient(3px 3px at 20px 30px, white 90%, transparent),
     radial-gradient(2px 2px at 80px 120px, white 90%, transparent),
     radial-gradient(3px 3px at 150px 80px, white 90%, transparent);
+
   background-size: 250px 220px;
   animation: christmas-snow 12s linear infinite;
 }
@@ -129,12 +156,39 @@ body {
   }
 }
 
-/* Dark mode */
+/* DARK MODE */
+
 .dark .christmas-home {
-  background: linear-gradient(
-    135deg,
-    #172033,
-    #111827,
-    #1e293b
-  );
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 12px,
+      rgba(34, 120, 68, 0.22) 13px 15px,
+      transparent 16px 24px
+    ) top left / 190px 145px no-repeat,
+
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 12px,
+      rgba(34, 120, 68, 0.20) 13px 15px,
+      transparent 16px 24px
+    ) top right / 190px 145px no-repeat,
+
+    radial-gradient(
+      circle at 45px 55px,
+      #b91c1c 0 7px,
+      transparent 8px
+    ),
+    radial-gradient(
+      circle at calc(100% - 55px) 55px,
+      #d4af37 0 7px,
+      transparent 8px
+    ),
+
+    linear-gradient(
+      135deg,
+      #172033,
+      #111827,
+      #1e293b
+    );
 }
