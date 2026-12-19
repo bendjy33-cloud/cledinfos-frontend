@@ -84,57 +84,46 @@ body {
   }
 }
 
-
-/* ========================================
-   CHRISTMAS HOMEPAGE
-======================================== */
+/* CHRISTMAS FULL PAGE BACKGROUND */
 
 .christmas-home {
   position: relative;
   isolation: isolate;
   background:
     radial-gradient(
-      circle at 5% 5%,
-      rgba(220, 38, 38, 0.07),
-      transparent 25%
+      circle at 10% 15%,
+      rgba(220, 38, 38, 0.09),
+      transparent 30%
     ),
     radial-gradient(
-      circle at 95% 15%,
-      rgba(212, 175, 55, 0.10),
-      transparent 25%
+      circle at 90% 30%,
+      rgba(212, 175, 55, 0.12),
+      transparent 30%
     ),
     linear-gradient(
       135deg,
-      #fffafa 0%,
-      #f4f7fb 50%,
-      #fffaf3 100%
+      #fff8f5,
+      #f1f5f9,
+      #fffaf0
     );
 }
 
-/* Subtle snowfall */
+/* Snowfall */
 .christmas-home::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-
   background-image:
-    radial-gradient(3px 3px at 20px 30px, #ffffff 90%, transparent),
-    radial-gradient(2px 2px at 80px 120px, #ffffff 90%, transparent),
-    radial-gradient(3px 3px at 150px 80px, #ffffff 90%, transparent),
-    radial-gradient(2px 2px at 220px 180px, #ffffff 90%, transparent);
-
+    radial-gradient(3px 3px at 20px 30px, white 90%, transparent),
+    radial-gradient(2px 2px at 80px 120px, white 90%, transparent),
+    radial-gradient(3px 3px at 150px 80px, white 90%, transparent);
   background-size: 250px 220px;
-  opacity: 0.8;
   animation: christmas-snow 12s linear infinite;
 }
 
 @keyframes christmas-snow {
-  from {
-    background-position: 0 0;
-  }
-
   to {
     background-position: 0 220px;
   }
@@ -142,28 +131,10 @@ body {
 
 /* Dark mode */
 .dark .christmas-home {
-  background:
-    radial-gradient(
-      circle at 5% 5%,
-      rgba(220, 38, 38, 0.12),
-      transparent 25%
-    ),
-    radial-gradient(
-      circle at 95% 15%,
-      rgba(212, 175, 55, 0.08),
-      transparent 25%
-    ),
-    linear-gradient(
-      135deg,
-      #172033,
-      #111827,
-      #1e293b
-    );
-}
-
-/* Accessibility */
-@media (prefers-reduced-motion: reduce) {
-  .christmas-home::before {
-    animation: none;
-  }
+  background: linear-gradient(
+    135deg,
+    #172033,
+    #111827,
+    #1e293b
+  );
 }
