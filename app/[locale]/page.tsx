@@ -159,7 +159,8 @@ export default async function HomePage() {
           christmas-home
           relative
           w-full
-          min-h-screen
+          max-w-7xl
+          mx-auto
           px-4
           sm:px-5
           md:px-6
